@@ -11,12 +11,12 @@
 | Resultado de análise concluída ou falha | 12 meses após a criação da análise | Excluir resultado e dados associados, salvo obrigação legal documentada ou solicitação válida de retenção |
 | Metadados de fila concluída/falha | 30 dias após a finalização | Excluir o registro da fila, sem payload |
 | Conta ativa | Até o titular solicitar exclusão ou existir outra base válida para retenção | Remover dados pessoais da conta por procedimento autorizado |
-| Token de recuperação | 15 minutos de validade e uso único | Manter somente o hash; eliminar hashes vencidos/usados em até 24 horas por rotina de limpeza a implementar |
+| Token de recuperação | 15 minutos de validade e uso único | Manter somente o hash; eliminar hashes vencidos/usados após 24 horas por rotina diária |
 | Logs técnicos | 30 dias | Rotacionar e eliminar logs vencidos; nunca incluir conteúdo de currículo, senha, token, chave ou string de conexão |
 
 Os prazos de 12 meses, 30 dias e 24 horas foram implementados no repositório de retenção. O expurgo é executado diariamente pelo worker, desde que esteja ativo e conectado ao banco. O token tem validade de 15 minutos e uso único; registros usados ou vencidos há mais de 24 horas são removidos pela rotina. A aplicação também não comprova, por si só, a retenção dos logs do host, proxy, APM, provedor de IA ou SMTP.
 
-Antes de anunciar estes prazos como garantidos, o responsável pela operação deve aprovar a política, configurar a retenção de logs e implementar/agendar as rotinas de expurgo descritas neste documento. Backup e cópias do provedor devem ter prazo próprio documentado; excluir uma linha do banco não garante remoção imediata de backups.
+Antes de anunciar estes prazos como garantidos, o responsável pela operação deve aprovar a política, validar que o worker está ativo e configurar a retenção de logs externos. Backup e cópias do provedor devem ter prazo próprio documentado; excluir uma linha do banco não garante remoção imediata de backups.
 
 ## Arquivos temporários, memória e fila
 
