@@ -28,6 +28,7 @@ class FakeConnection:
     def __init__(self, row):
         self.fake_cursor = FakeCursor(row)
         self.rollback = Mock()
+        self.commit = Mock()
 
     def cursor(self):
         return self.fake_cursor
