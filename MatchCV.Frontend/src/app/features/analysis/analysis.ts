@@ -164,8 +164,6 @@ export class AnalysisComponent {
       )
       .subscribe({
         next: (response: AnalysisResponse) => {
-          console.log('[MatchCV] Resposta recebida:', response);
-
           if (response?.status !== 'completed') {
             this.errorMessage =
               response?.status === 'failed'
@@ -175,11 +173,6 @@ export class AnalysisComponent {
             this.currentView = 'failed';
             this.changeDetector.detectChanges();
 
-            console.log(
-              '[MatchCV] Tela definida como:',
-              this.currentView,
-            );
-
             return;
           }
 
@@ -188,15 +181,9 @@ export class AnalysisComponent {
 
           this.changeDetector.detectChanges();
 
-          console.log(
-            '[MatchCV] Tela definida como:',
-            this.currentView,
-          );
         },
 
         error: (error: unknown) => {
-          console.error('[MatchCV] Erro na análise:', error);
-
           this.errorMessage =
             this.analysisService.getErrorMessage(error);
 
@@ -204,10 +191,6 @@ export class AnalysisComponent {
 
           this.changeDetector.detectChanges();
 
-          console.log(
-            '[MatchCV] Tela definida como:',
-            this.currentView,
-          );
         },
       });
   }
