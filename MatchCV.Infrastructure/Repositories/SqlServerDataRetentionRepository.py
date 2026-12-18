@@ -26,6 +26,7 @@ class SqlServerDataRetentionRepository:
                 cursor.execute(
                     """
                     SET NOCOUNT ON;
+                    SET NOCOUNT ON;
                     SET XACT_ABORT ON;
                     BEGIN TRANSACTION;
 
