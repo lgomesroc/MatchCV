@@ -205,12 +205,11 @@ class TestRealResumeFiles:
                 file_size_bytes=len(content),
             )
 
-    def test_confirms_legacy_doc_is_not_supported_yet(self):
-        content = b"conteudo de exemplo de um arquivo DOC legado"
-
+    def test_rejects_doc_file_without_ole_signature(self):
+        content = b"conteudo de exemplo que nao e um arquivo DOC"
         with pytest.raises(
             ParserException,
-            match="Arquivos DOC legados não podem ser processados",
+            match="estrutura válida de documento DOC",
         ):
             create_service().parse(
                 file_stream=BytesIO(content),
