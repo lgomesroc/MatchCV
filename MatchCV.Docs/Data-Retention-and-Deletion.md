@@ -1,6 +1,6 @@
 # Política operacional de retenção e exclusão de dados
 
-**Status:** proposta operacional, ainda não aprovada nem integralmente implementada. Os prazos abaixo são metas sugeridas para revisão; não devem ser divulgados como garantias de retenção ou exclusão enquanto não forem aprovados, configurados e testados.
+**Status:** implementação parcial em código; os prazos ainda exigem aprovação operacional. A exclusão autenticada está disponível para contas USER. O expurgo diário está integrado ao worker e depende de ele estar ativo no ambiente. Os prazos abaixo são metas sugeridas para revisão; não devem ser divulgados como garantias de retenção ou exclusão enquanto não forem aprovados, configurados e testados.
 
 ## Dados e prazos propostos
 
@@ -14,7 +14,7 @@
 | Token de recuperação | 15 minutos de validade e uso único | Manter somente o hash; eliminar hashes vencidos/usados em até 24 horas por rotina de limpeza a implementar |
 | Logs técnicos | 30 dias | Rotacionar e eliminar logs vencidos; nunca incluir conteúdo de currículo, senha, token, chave ou string de conexão |
 
-Os prazos de 12 meses, 30 dias e 24 horas são propostas, não configurações comprovadas no código. O token de recuperação tem validade de 15 minutos e uso único implementados; a limpeza física dos registros vencidos/usados ainda depende de rotina operacional. A aplicação também não comprova, por si só, a retenção dos logs do host, proxy, APM, provedor de IA ou SMTP.
+Os prazos de 12 meses, 30 dias e 24 horas foram implementados no repositório de retenção. O expurgo é executado diariamente pelo worker, desde que esteja ativo e conectado ao banco. O token tem validade de 15 minutos e uso único; registros usados ou vencidos há mais de 24 horas são removidos pela rotina. A aplicação também não comprova, por si só, a retenção dos logs do host, proxy, APM, provedor de IA ou SMTP.
 
 Antes de anunciar estes prazos como garantidos, o responsável pela operação deve aprovar a política, configurar a retenção de logs e implementar/agendar as rotinas de expurgo descritas neste documento. Backup e cópias do provedor devem ter prazo próprio documentado; excluir uma linha do banco não garante remoção imediata de backups.
 
@@ -39,7 +39,7 @@ Metadados e resultados da análise podem conter informações pessoais e continu
 
 ## Solicitação de exclusão pelo titular
 
-Ainda não existe um fluxo de autoatendimento confirmado no frontend/API para exclusão da conta. Até sua implementação, a equipe operacional deve publicar e monitorar um canal de privacidade/suporte no site e executar o procedimento abaixo; o endereço/canal oficial precisa ser configurado pelo responsável do produto antes da publicação desta política.
+O frontend oferece a tela autenticada `/delete-account` e a API disponibiliza `POST /api/v1/auth/delete-account`. A operação exige senha atual e a frase `EXCLUIR MINHA CONTA`. Somente contas USER podem usar esse fluxo; contas ADMIN são bloqueadas. A exclusão é transacional e remove tokens, fila, reservas de cota, análises, registros de uso e dados da conta. Descrições de vaga sem vínculo com análises são removidas.
 
 1. Receber a solicitação sem pedir que o titular envie currículo ou senha por e-mail.
 2. Verificar a identidade por um processo proporcional e separado da senha da conta; nunca pedir senha ou token de recuperação.
@@ -63,9 +63,23 @@ Ainda não existe um fluxo de autoatendimento confirmado no frontend/API para ex
 
 - [ ] Aprovar os prazos com o responsável pela privacidade e avaliar obrigações legais aplicáveis.
 - [ ] Configurar o canal oficial de solicitação e publicar a política revisada.
-- [ ] Implementar e agendar o expurgo de análises, metadados da fila e tokens vencidos/usados.
-- [ ] Implementar endpoint autenticado ou fluxo operacional seguro de exclusão da conta.
+- [x] Implementar expurgo diário de análises, fila e tokens no worker; validar que o worker está ativo em produção.
+- [x] Implementar endpoint autenticado e tela de autoatendimento para exclusão de contas USER.
 - [ ] Definir retenção de backups e confirmar exclusão nos provedores externos.
 - [ ] Configurar retenção e rotação de logs no host e nos serviços externos.
 - [ ] Testar limpeza de uploads, ausência de dados sensíveis nos logs e exclusão em banco de teste.
 - [ ] Verificar métricas e logs de produção após implantação, sem consultar nem registrar currículos reais.
+
+
+## Implementação técnica
+
+- O worker chama `SqlServerDataRetentionRepository.purge_expired_data()` diariamente, em UTC e dentro de uma transação.
+- Somente análises `COMPLETED` ou `FAILED` são elegíveis ao prazo de 12 meses. Tarefas pendentes/em processamento não são removidas.
+- Registros de fila são removidos 30 dias após a finalização e somente em estado terminal.
+- Tokens usados ou expirados há mais de 24 horas são removidos.
+- A exclusão de conta exige autenticação, senha atual e confirmação explícita. ADMIN não pode usar o endpoint.
+- A migration 010 cria índices para apoiar as consultas. Aplicá-la no banco de produção é uma etapa de implantação separada.
+
+## Limites operacionais ainda pendentes
+
+O código não consegue definir sozinho a retenção dos backups do SQL Server hospedado, dos logs do Render ou da telemetria de provedores externos. Isso depende das configurações e políticas contratuais dos provedores. Até conferir os respectivos painéis, não afirmar que backups ou logs externos são apagados em 30 dias. Excluir a conta do banco principal não remove imediatamente cópias de backup.
