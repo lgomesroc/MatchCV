@@ -1,0 +1,27 @@
+.delete-page {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: #f1f5f9;
+}
+.delete-card {
+  width: 100%;
+  max-width: 520px;
+  box-sizing: border-box;
+  padding: 2rem;
+  border: 1px solid #fecaca;
+  border-radius: 16px;
+  background: #fff;
+}
+.back-link { display: inline-block; margin-bottom: 1.5rem; color: #334e75; }
+.eyebrow { color: #526781; font-size: .78rem; font-weight: 700; letter-spacing: .08em; }
+h1 { color: #991b1b; }
+p { color: #475569; line-height: 1.6; }
+form { display: grid; gap: .7rem; margin-top: 1.5rem; }
+label { font-weight: 600; }
+input { box-sizing: border-box; width: 100%; padding: .8rem; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
+button { margin-top: .8rem; padding: .85rem 1rem; border: 0; border-radius: 8px; background: #991b1b; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.error { padding: .85rem; border-radius: 8px; background: #fef2f2; color: #991b1b; }
+@media (max-width: 600px) { .delete-card { padding: 1.25rem; } }
