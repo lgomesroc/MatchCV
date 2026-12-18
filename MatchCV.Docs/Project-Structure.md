@@ -109,7 +109,8 @@ MatchCV/
 │           ├── 006_password_reset_tokens.sql
 │           ├── 007_admin_password_policy.sql
 │           ├── 008_analysis_quota_reservations.sql
-│           └── 009_job_description_text_limit.sql
+│           ├── 009_job_description_text_limit.sql
+│           └── 010_data_retention_indexes.sql
 ├── MatchCV.Docs/
 │   ├── AI-Integration.md
 │   ├── Analysis-Polling-Timeout.md
@@ -286,7 +287,7 @@ MatchCV/
 │   │   ├── SqlServerAnalysisQueueRepository.py
 │   │   ├── SqlServerAnalysisRepository.py
 │   │   ├── SqlServerAnalysisUsageRepository.py
-│   ├── SqlServerDataRetentionRepository.py
+│   │   ├── SqlServerDataRetentionRepository.py
 │   │   ├── SqlServerJobDescriptionRepository.py
 │   │   ├── SqlServerPasswordResetRepository.py
 │   │   └── SqlServerUserRepository.py
