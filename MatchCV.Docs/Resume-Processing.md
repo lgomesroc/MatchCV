@@ -13,7 +13,9 @@ Descrever o caminho do currículo desde o envio até a disponibilização do tex
 - Máximo de 15000 caracteres para a descrição da vaga.
 - Extensões aceitas na entrada: PDF, DOC e DOCX, sem diferenciar maiúsculas de minúsculas.
 
-**Importante:** aceitar uma extensão não significa que o formato esteja integralmente suportado. O parser DOC legado ainda não está implementado: arquivos `.doc` são rejeitados com uma mensagem orientando a conversão para DOCX ou PDF.
+O parser DOC processa o formato binário legado do Microsoft Word por meio do utilitário Antiword. O executável precisa estar instalado no ambiente da API; a imagem Docker do projeto e o workflow de CI instalam essa dependência.
+
+A extração DOC é textual. Imagens incorporadas não são submetidas a OCR. A paginação de DOC é estimada a partir das quebras de página reconhecidas pelo Antiword e pode não reproduzir exatamente a paginação visual do Microsoft Word.
 
 DOCX é lido por `python-docx`; a paginação estimada não equivale necessariamente à paginação visual do Word.
 
@@ -37,11 +39,11 @@ Upload ou texto colado
 
 O conteúdo recebido é não confiável. Os parsers devem rejeitar arquivos vazios, corrompidos, protegidos por senha, sem texto extraível ou com texto insuficiente.
 
-O formato real é validado indiretamente pela capacidade do parser correspondente de abrir e ler o conteúdo; não se deve tratar a extensão como prova do tipo real.
+O formato real é validado pela assinatura binária esperada e pela capacidade do parser correspondente de abrir e ler o conteúdo; não se deve tratar a extensão como prova do tipo real.
 
 O texto extraído do currículo deve respeitar o limite máximo de 15000 caracteres. A mesma restrição é aplicada ao currículo inserido diretamente no formulário.
 
-PDFs somente com imagem não são processados por OCR no escopo da V1.
+PDFs somente com imagem não são processados por OCR no escopo da V1. Imagens incorporadas em DOC também não são submetidas a OCR.
 
 A descrição da vaga é obrigatória, com limite de 15000 caracteres e mínimo de 30 caracteres úteis.
 
@@ -51,11 +53,11 @@ O currículo também possui limite de 15000 caracteres, tanto quando colado no f
 
 - **PDF:** o parser usa `pypdf` para extrair texto. Arquivos corrompidos e protegidos por senha devem falhar com erro controlado. PDFs sem texto extraível não são processados por OCR nesta versão.
 - **DOCX:** o parser extrai parágrafos e tabelas. A quantidade de páginas é estimada a partir de quebras explícitas e pode não refletir a paginação real do documento no Word.
-- **DOC:** formato binário legado não é processado nesta versão. Arquivos `.doc` são rejeitados. Converta para DOCX ou PDF antes do envio.
+- **DOC:** o parser valida a assinatura OLE do formato legado e usa o Antiword para extrair o texto. Arquivos inválidos, corrompidos ou que excedam o tempo de processamento são rejeitados com erro controlado. A paginação depende das quebras reconhecidas pelo Antiword; a detecção de colunas e imagens incorporadas não é garantida.
 
 ## Testes com arquivos
 
-A suíte `MatchCV.Tests/Integration/Parser/test_real_resume_files.py` gera documentos PDF e DOCX válidos durante o teste e também testa arquivos corrompidos, PDF protegido por senha, texto insuficiente, limite de tamanho e conteúdo incompatível com a extensão.
+A suíte `MatchCV.Tests/Integration/Parser/test_real_resume_files.py` gera documentos PDF e DOCX válidos durante o teste e também testa arquivos corrompidos, PDF protegido por senha, texto insuficiente, limite de tamanho e conteúdo incompatível com a extensão. Os testes unitários de DOC simulam o retorno do Antiword e cobrem extração, quebra de página, assinatura inválida, falha de execução e timeout.
 
 Os arquivos são sintéticos; currículos pessoais não devem ser adicionados ao repositório.
 
@@ -66,6 +68,8 @@ Para executar:
 ```bash
 PYTHONPATH="$PWD" python -m pytest MatchCV.Tests/Integration/Parser -q
 ```
+
+O ambiente de execução deve possuir o comando `antiword` instalado para processar arquivos DOC.
 
 ## Saída e análise semântica
 
