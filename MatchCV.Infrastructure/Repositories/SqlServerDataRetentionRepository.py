@@ -125,7 +125,6 @@ class SqlServerDataRetentionRepository:
                     user_id,
                     user_id,
                     user_id,
-                    user_id,
                 )
                 row = cursor.fetchone()
                 connection.commit()
