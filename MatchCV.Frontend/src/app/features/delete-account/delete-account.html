@@ -1,0 +1,25 @@
+<main class="delete-page">
+  <section class="delete-card" aria-labelledby="delete-title">
+    <a routerLink="/analysis" class="back-link">Voltar à análise</a>
+    <p class="eyebrow">MATCHCV — PRIVACIDADE</p>
+    <h1 id="delete-title">Excluir minha conta</h1>
+    <p>Esta ação é permanente. Seus dados de conta, análises, descrições de vagas associadas e registros de uso serão excluídos.</p>
+    <p>Contas administrativas não podem ser excluídas por esta tela. Cópias em backups seguem o ciclo de retenção do provedor.</p>
+
+    <div *ngIf="errorMessage" class="error" role="alert">{{ errorMessage }}</div>
+
+    <form (ngSubmit)="submit()" #deleteForm="ngForm">
+      <label for="current-password">Senha atual</label>
+      <input id="current-password" name="currentPassword" type="password"
+        [(ngModel)]="currentPassword" autocomplete="current-password" required />
+
+      <label for="confirmation">Digite EXCLUIR MINHA CONTA</label>
+      <input id="confirmation" name="confirmation" type="text"
+        [(ngModel)]="confirmation" autocomplete="off" required />
+
+      <button type="submit" [disabled]="isSubmitting || deleteForm.invalid || confirmation !== 'EXCLUIR MINHA CONTA'">
+        {{ isSubmitting ? 'Excluindo...' : 'Excluir permanentemente' }}
+      </button>
+    </form>
+  </section>
+</main>
