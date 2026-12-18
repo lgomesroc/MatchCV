@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, status
 from MatchCV.Api.Schemas.AuthSchemas import (
     AdminBootstrapRequest,
     ChangePasswordRequest,
+    DeleteAccountRequest,
     LoginRequest,
     RegisterRequest,
     TokenResponse,
@@ -22,6 +23,10 @@ from MatchCV.Login.Authentication.AuthenticationService import (
     AuthenticationService,
 )
 from MatchCV.Login.Authentication.PasswordHasher import PasswordHasher
+from MatchCV.Infrastructure.Repositories.SqlServerDataRetentionRepository import (
+    SqlServerDataRetentionRepository,
+)
+from MatchCV.Api.Dependencies.AnalysisDependencies import get_database_connection
 from MatchCV.Login.Authentication.PasswordPolicy import PasswordPolicy
 from MatchCV.Login.Authorization.CurrentUser import get_current_user
 from MatchCV.Login.Dependencies.AuthDependencies import (
@@ -226,3 +231,37 @@ def change_password(
         access_token=access_token,
         user=to_user_response(updated_user),
     )
+
+
+@router.post("/delete-account", status_code=status.HTTP_204_NO_CONTENT)
+def delete_account(
+    request: DeleteAccountRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> None:
+    if request.confirmation != "EXCLUIR MINHA CONTA":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Confirmação de exclusão inválida.",
+        )
+
+    if current_user.role != UserRole.USER:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Contas administrativas não podem ser excluídas por este fluxo.",
+        )
+
+    if not PasswordHasher.verify_password(
+        request.current_password,
+        current_user.password_hash,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Senha atual inválida.",
+        )
+
+    repository = SqlServerDataRetentionRepository(get_database_connection())
+    if not repository.delete_user_account(str(current_user.id)):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Conta não encontrada ou não elegível para exclusão.",
+        )
