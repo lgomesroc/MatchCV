@@ -98,7 +98,7 @@ MatchCV/
 │       ├── 006_password_reset_tokens.sql
 │       ├── 007_admin_password_policy.sql
 │       ├── 008_analysis_quota_reservations.sql
-│       ├── 009_job_description_text_limit.sql
+│       ├── 009_job_description_text_limit.sql\n│       ├── 010_data_retention_indexes.sql
 │       └── Test/
 │           ├── 001_initial_schema.sql
 │           ├── 002_user_analysis_usage.sql
@@ -229,7 +229,7 @@ MatchCV/
 │   │   │       │           ├── analysis-result.html
 │   │   │       │           ├── analysis-result.scss
 │   │   │       │           └── analysis-result.ts
-│   │   │       ├── change-password/
+│   │   │       ├── delete-account/\n│   │       │   ├── delete-account.html\n│   │       │   ├── delete-account.scss\n│   │       │   └── delete-account.ts\n│   │       ├── change-password/
 │   │   │       │   ├── change-password.html
 │   │   │       │   ├── change-password.scss
 │   │   │       │   ├── change-password.spec.ts
@@ -280,7 +280,7 @@ MatchCV/
 │   │   ├── __init__.py
 │   │   ├── SqlServerAnalysisQueueRepository.py
 │   │   ├── SqlServerAnalysisRepository.py
-│   │   ├── SqlServerAnalysisUsageRepository.py
+│   │   ├── SqlServerAnalysisUsageRepository.py\n│   ├── SqlServerDataRetentionRepository.py
 │   │   ├── SqlServerJobDescriptionRepository.py
 │   │   ├── SqlServerPasswordResetRepository.py
 │   │   └── SqlServerUserRepository.py
