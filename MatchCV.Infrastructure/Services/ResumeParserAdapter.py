@@ -4,6 +4,8 @@ from MatchCV.Application.DTOs.ParsedResumeResult import ParsedResumeResult
 from MatchCV.Application.Interfaces.IResumeParserService import (
     IResumeParserService,
 )
+from MatchCV.Domain.Exceptions.DomainException import DomainException
+from MatchCV.Parser.Exceptions.ParserException import ParserException
 from MatchCV.Parser.Models.ParsedResume import ParsedResume
 from MatchCV.Parser.Services.ResumeParserService import ResumeParserService
 
@@ -23,11 +25,14 @@ class ResumeParserAdapter(IResumeParserService):
         file_name: str,
         file_size_bytes: int,
     ) -> ParsedResumeResult:
-        parsed_resume = self._parser_service.parse(
-            file_stream=file_stream,
-            file_name=file_name,
-            file_size_bytes=file_size_bytes,
-        )
+        try:
+            parsed_resume = self._parser_service.parse(
+                file_stream=file_stream,
+                file_name=file_name,
+                file_size_bytes=file_size_bytes,
+            )
+        except ParserException as exception:
+            raise DomainException(str(exception)) from exception
 
         return self._to_result(parsed_resume)
 
