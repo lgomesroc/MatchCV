@@ -34,10 +34,18 @@ class SqlServerDataRetentionRepository:
                         OR expires_at < DATEADD(HOUR, -24, SYSUTCDATETIME());
                     DECLARE @tokens INT = @@ROWCOUNT;
 
-                    DELETE FROM dbo.analysis_queue
-                    WHERE status IN (N'COMPLETED', N'FAILED')
-                      AND finished_at IS NOT NULL
-                      AND finished_at < DATEADD(DAY, -30, SYSUTCDATETIME());
+                    DELETE q
+                    FROM dbo.analysis_queue AS q
+                    LEFT JOIN dbo.analyses AS a ON a.id = q.analysis_id
+                    WHERE (
+                        q.status IN (N'COMPLETED', N'FAILED')
+                        AND q.finished_at IS NOT NULL
+                        AND q.finished_at < DATEADD(DAY, -30, SYSUTCDATETIME())
+                    )
+                    OR (
+                        a.status IN (N'COMPLETED', N'FAILED')
+                        AND COALESCE(a.completed_at, a.created_at) < DATEADD(MONTH, -12, SYSUTCDATETIME())
+                    );
                     DECLARE @queue INT = @@ROWCOUNT;
 
                     DELETE r
