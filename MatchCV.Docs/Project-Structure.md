@@ -232,9 +232,9 @@ MatchCV/
 │   │   │       │           ├── analysis-result.scss
 │   │   │       │           └── analysis-result.ts
 │   │   │       ├── delete-account/
-│   │       │   ├── delete-account.html
-│   │       │   ├── delete-account.scss
-│   │       │   └── delete-account.ts
+│   │   │       │   ├── delete-account.html
+│   │   │       │   ├── delete-account.scss
+│   │   │       │   └── delete-account.ts
 │   │       ├── change-password/
 │   │   │       │   ├── change-password.html
 │   │   │       │   ├── change-password.scss
