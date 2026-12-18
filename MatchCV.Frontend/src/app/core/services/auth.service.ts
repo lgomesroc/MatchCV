@@ -88,6 +88,13 @@ export class AuthService {
       .pipe(tap((response) => this.saveSession(response)));
   }
 
+  deleteAccount(currentPassword: string, confirmation: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/delete-account`, {
+      current_password: currentPassword,
+      confirmation,
+    });
+  }
+
   logout(): void {
     sessionStorage.removeItem(this.tokenKey);
     sessionStorage.removeItem(this.userKey);
