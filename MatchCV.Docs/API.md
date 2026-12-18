@@ -37,6 +37,14 @@ A geração e o envio dependem de `PASSWORD_RESET_FRONTEND_URL` e das configura�
 
 O token expira em 15 minutos e só pode ser consumido uma vez. A confirmação exige que a nova senha e sua confirmação coincidam e aplica `PasswordPolicy`. Tokens inválidos, expirados ou já utilizados não alteram a senha.
 
+## Exclusão de conta
+
+| Método | Rota | Finalidade |
+|---|---|---|
+| POST | `/auth/delete-account` | Excluir a conta USER autenticada |
+
+A exclusão exige token Bearer válido, senha atual e a confirmação literal `EXCLUIR MINHA CONTA`. O fluxo não permite excluir contas ADMIN. A operação remove os dados associados à conta em transação; após a exclusão, o token deixa de autenticar porque o usuário não existe mais. Backups externos seguem a retenção própria do provedor.
+
 ## Análise de currículo
 
 | Método | Rota | Finalidade |
