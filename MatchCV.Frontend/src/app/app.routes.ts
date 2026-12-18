@@ -5,6 +5,7 @@ import { LoginComponent } from './features/login/login';
 import { RegisterComponent } from './features/register/register';
 import { ForgotPasswordComponent } from './features/forgot-password/forgot-password';
 import { AnalysisComponent } from './features/analysis/analysis';
+import { DeleteAccountComponent } from './features/delete-account/delete-account';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -14,6 +15,12 @@ export const routes: Routes = [
   {
     path: 'analysis',
     component: AnalysisComponent,
+    canActivate: [authGuard],
+  },
+
+  {
+    path: 'delete-account',
+    component: DeleteAccountComponent,
     canActivate: [authGuard],
   },
 

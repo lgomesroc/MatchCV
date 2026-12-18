@@ -99,6 +99,7 @@ MatchCV/
 │       ├── 007_admin_password_policy.sql
 │       ├── 008_analysis_quota_reservations.sql
 │       ├── 009_job_description_text_limit.sql
+│       ├── 010_data_retention_indexes.sql
 │       └── Test/
 │           ├── 001_initial_schema.sql
 │           ├── 002_user_analysis_usage.sql
@@ -108,7 +109,8 @@ MatchCV/
 │           ├── 006_password_reset_tokens.sql
 │           ├── 007_admin_password_policy.sql
 │           ├── 008_analysis_quota_reservations.sql
-│           └── 009_job_description_text_limit.sql
+│           ├── 009_job_description_text_limit.sql
+│           └── 010_data_retention_indexes.sql
 ├── MatchCV.Docs/
 │   ├── AI-Integration.md
 │   ├── Analysis-Polling-Timeout.md
@@ -229,7 +231,11 @@ MatchCV/
 │   │   │       │           ├── analysis-result.html
 │   │   │       │           ├── analysis-result.scss
 │   │   │       │           └── analysis-result.ts
-│   │   │       ├── change-password/
+│   │   │       ├── delete-account/
+│   │   │       │   ├── delete-account.html
+│   │   │       │   ├── delete-account.scss
+│   │   │       │   └── delete-account.ts
+│   │       ├── change-password/
 │   │   │       │   ├── change-password.html
 │   │   │       │   ├── change-password.scss
 │   │   │       │   ├── change-password.spec.ts
@@ -281,6 +287,7 @@ MatchCV/
 │   │   ├── SqlServerAnalysisQueueRepository.py
 │   │   ├── SqlServerAnalysisRepository.py
 │   │   ├── SqlServerAnalysisUsageRepository.py
+│   │   ├── SqlServerDataRetentionRepository.py
 │   │   ├── SqlServerJobDescriptionRepository.py
 │   │   ├── SqlServerPasswordResetRepository.py
 │   │   └── SqlServerUserRepository.py

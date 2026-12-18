@@ -24,6 +24,9 @@ from MatchCV.Infrastructure.Repositories.SqlServerAnalysisRepository import (
 from MatchCV.Infrastructure.Repositories.SqlServerAnalysisUsageRepository import (
     SqlServerAnalysisUsageRepository,
 )
+from MatchCV.Infrastructure.Repositories.SqlServerDataRetentionRepository import (
+    SqlServerDataRetentionRepository,
+)
 from MatchCV.AI.Services.AIProviderService import (
     AIProviderService,
 )
@@ -62,6 +65,10 @@ class AnalysisWorker:
             database_connection
         )
 
+        self._retention_repository = SqlServerDataRetentionRepository(
+            database_connection
+        )
+
         self._encryption = AnalysisPayloadEncryption(
             encryption_key=settings.analysis_queue_encryption_key
         )
@@ -80,6 +87,7 @@ class AnalysisWorker:
         )
 
         self._last_recovery = 0.0
+        self._last_retention_purge = 0.0
 
     def run(self) -> None:
         """Executa o loop de processamento da fila."""
@@ -125,6 +133,18 @@ class AnalysisWorker:
         recovered = self._queue_repository.recover_processing()
         reconciled = self._usage_repository.reconcile_reservations()
         self._last_recovery = now
+
+        # Expurgo diário; a rotina é idempotente e usa apenas tarefas terminais.
+        if now - self._last_retention_purge >= 24 * 60 * 60:
+            result = self._retention_repository.purge_expired_data()
+            self._last_retention_purge = now
+            if result.analyses_deleted or result.queue_rows_deleted or result.tokens_deleted:
+                logger.info(
+                    "Expurgo de retenção concluído: análises=%s fila=%s tokens=%s",
+                    result.analyses_deleted,
+                    result.queue_rows_deleted,
+                    result.tokens_deleted,
+                )
 
         if recovered:
             logger.warning(

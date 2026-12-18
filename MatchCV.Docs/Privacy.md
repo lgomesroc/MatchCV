@@ -35,8 +35,8 @@ Tokens, senhas, chaves e strings de conexão não devem ser registrados em logs 
 
 ## Direitos e solicitações
 
-Ainda não há fluxo de autoatendimento de exclusão confirmado na API/interface. Até que seja implementado, a operação deve configurar e publicar um canal oficial de privacidade e seguir o procedimento documentado em [Política de retenção e exclusão](Data-Retention-and-Deletion.md). Não afirmar que a exclusão automática está disponível.
+Há um fluxo autenticado de autoatendimento para exclusão de contas USER na rota `/delete-account`, que exige senha atual e confirmação explícita. Contas ADMIN não podem ser excluídas por esse fluxo. A exclusão de registros no banco principal não remove imediatamente cópias em backups externos; consulte [Política de retenção e exclusão](Data-Retention-and-Deletion.md).
 
 ## Estado
 
-A política operacional proposta está documentada, mas a aprovação dos prazos, o canal oficial, o job de expurgo, a exclusão automatizada e a retenção de backups/provedores ainda precisam de validação operacional.
+A política operacional está documentada. O expurgo automático está integrado ao worker e a exclusão autenticada está implementada para contas USER. A aprovação dos prazos, a confirmação de execução do worker e a retenção de backups/logs nos provedores ainda precisam de validação operacional.
